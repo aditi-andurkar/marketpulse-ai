@@ -1,0 +1,328 @@
+
+version: "1.0"
+
+settings:
+  market: "US"
+  timezone: "America/New_York"
+  default_language: "English"
+  default_max_records: 50
+  default_lookback_hours: 24
+  deduplicate_by: "canonical_url"
+
+  # Initial ingestion frequency recommendations.
+  # These are configuration values for our future scheduler.
+  schedules:
+    high: 30
+    medium: 60
+    low: 360
+
+# Initial market universe.
+market_universe:
+  - symbol: SPY
+    name: "SPDR S&P 500 ETF"
+    category: broad_market
+
+  - symbol: QQQ
+    name: "Invesco QQQ ETF"
+    category: technology_growth
+
+  - symbol: XLF
+    name: "Financial Select Sector SPDR Fund"
+    category: financials
+
+  - symbol: XLK
+    name: "Technology Select Sector SPDR Fund"
+    category: technology
+
+  - symbol: XLE
+    name: "Energy Select Sector SPDR Fund"
+    category: energy
+
+queries:
+
+  # --------------------------------------------------
+  # 1. MONETARY POLICY
+  # --------------------------------------------------
+
+  - id: fed_policy
+    category: MONETARY_POLICY
+    priority: high
+    enabled: true
+    description: "Federal Reserve decisions, policy statements and interest rate expectations."
+    search_query: >
+      "Federal Reserve" OR FOMC OR "Federal Open Market Committee"
+      OR "interest rate decision" OR "rate cut" OR "rate hike"
+      OR "monetary policy"
+    related_assets: [SPY, QQQ, XLF, XLK]
+    lookback_hours: 24
+    max_records: 50
+
+  - id: central_banks
+    category: MONETARY_POLICY
+    priority: medium
+    enabled: false
+    description: "Major international central bank decisions and monetary policy."
+    search_query: >
+      "European Central Bank" OR ECB OR "Bank of Japan"
+      OR "Bank of England" OR "People's Bank of China"
+      OR "central bank policy"
+    related_assets: [SPY, QQQ, XLF]
+    lookback_hours: 24
+    max_records: 30
+
+  # --------------------------------------------------
+  # 2. INFLATION AND PRICES
+  # --------------------------------------------------
+
+  - id: inflation_data
+    category: INFLATION
+    priority: high
+    enabled: false
+    description: "Consumer and producer inflation, inflation surprises and price trends."
+    search_query: >
+      CPI OR "consumer price index" OR PCE
+      OR "personal consumption expenditures"
+      OR "producer price index" OR PPI OR inflation
+    related_assets: [SPY, QQQ, XLF, XLK]
+    lookback_hours: 24
+    max_records: 50
+
+  - id: inflation_expectations
+    category: INFLATION
+    priority: medium
+    enabled: false
+    description: "Inflation expectations, bond yields and real interest rates."
+    search_query: >
+      "inflation expectations" OR "Treasury yields"
+      OR "real yields" OR "bond market"
+      OR "breakeven inflation"
+    related_assets: [SPY, QQQ, XLF]
+    lookback_hours: 24
+    max_records: 30
+
+  # --------------------------------------------------
+  # 3. EMPLOYMENT AND LABOR MARKET
+  # --------------------------------------------------
+
+  - id: employment_data
+    category: EMPLOYMENT
+    priority: high
+    enabled: false
+    description: "US employment reports, unemployment and labor market conditions."
+    search_query: >
+      "nonfarm payrolls" OR unemployment
+      OR "jobless claims" OR "labor market"
+      OR "employment report" OR "wage growth"
+    related_assets: [SPY, QQQ, XLF]
+    lookback_hours: 24
+    max_records: 40
+
+  # --------------------------------------------------
+  # 4. ECONOMIC GROWTH
+  # --------------------------------------------------
+
+  - id: economic_growth
+    category: ECONOMIC_GROWTH
+    priority: high
+    enabled: false
+    description: "GDP, economic expansion, recession risks and consumer spending."
+    search_query: >
+      GDP OR recession OR "economic growth"
+      OR "consumer spending" OR "retail sales"
+      OR "economic slowdown"
+    related_assets: [SPY, QQQ, XLF, XLE]
+    lookback_hours: 24
+    max_records: 40
+
+  - id: business_activity
+    category: ECONOMIC_GROWTH
+    priority: medium
+    enabled: false
+    description: "Manufacturing, services activity and business confidence."
+    search_query: >
+      "purchasing managers index" OR PMI
+      OR "manufacturing activity" OR "services activity"
+      OR "business confidence"
+    related_assets: [SPY, XLF, XLI]
+    lookback_hours: 24
+    max_records: 30
+
+  # --------------------------------------------------
+  # 5. GEOPOLITICS AND TRADE
+  # --------------------------------------------------
+
+  - id: geopolitical_events
+    category: GEOPOLITICS
+    priority: high
+    enabled: false
+    description: "Wars, geopolitical tensions, sanctions and international instability."
+    search_query: >
+      "geopolitical tensions" OR sanctions
+      OR "military conflict" OR "trade restrictions"
+      OR "international tensions"
+    related_assets: [SPY, QQQ, XLE]
+    lookback_hours: 24
+    max_records: 50
+
+  - id: trade_and_tariffs
+    category: TRADE_POLICY
+    priority: high
+    enabled: false
+    description: "Tariffs, trade negotiations, export restrictions and supply chain policies."
+    search_query: >
+      tariffs OR "trade war" OR "trade agreement"
+      OR "export controls" OR "import restrictions"
+      OR "trade negotiations"
+    related_assets: [SPY, QQQ, XLK, XLE]
+    lookback_hours: 24
+    max_records: 50
+
+  # --------------------------------------------------
+  # 6. ENERGY AND COMMODITIES
+  # --------------------------------------------------
+
+  - id: oil_and_gas
+    category: ENERGY
+    priority: high
+    enabled: false
+    description: "Crude oil, natural gas, OPEC decisions and energy supply disruptions."
+    search_query: >
+      "crude oil prices" OR "natural gas prices"
+      OR OPEC OR "oil production"
+      OR "energy supply disruption"
+    related_assets: [SPY, XLE]
+    lookback_hours: 24
+    max_records: 40
+
+  - id: commodities
+    category: COMMODITIES
+    priority: medium
+    enabled: false
+    description: "Gold, copper and other major commodity price developments."
+    search_query: >
+      "gold prices" OR "copper prices"
+      OR "commodity prices" OR "precious metals"
+      OR "commodity supply"
+    related_assets: [SPY, XLE]
+    lookback_hours: 24
+    max_records: 30
+
+  # --------------------------------------------------
+  # 7. TECHNOLOGY AND AI
+  # --------------------------------------------------
+
+  - id: artificial_intelligence
+    category: TECHNOLOGY
+    priority: high
+    enabled: false
+    description: "AI breakthroughs, AI infrastructure, investments and commercial adoption."
+    search_query: >
+      "artificial intelligence" OR "generative AI"
+      OR "AI infrastructure" OR "AI investment"
+      OR "AI data center"
+    related_assets: [QQQ, XLK, SPY]
+    lookback_hours: 24
+    max_records: 50
+
+  - id: semiconductors
+    category: TECHNOLOGY
+    priority: high
+    enabled: false
+    description: "Chip manufacturing, semiconductor demand and supply chain developments."
+    search_query: >
+      semiconductor OR "chip manufacturing"
+      OR "chip shortage" OR "GPU demand"
+      OR "semiconductor exports"
+    related_assets: [QQQ, XLK, SPY]
+    lookback_hours: 24
+    max_records: 40
+
+  - id: technology_companies
+    category: CORPORATE_DEVELOPMENTS
+    priority: medium
+    enabled: false
+    description: "Major technology company announcements, product launches and investments."
+    search_query: >
+      "technology company" OR "product launch"
+      OR "capital expenditure" OR "technology investment"
+      OR "cloud computing"
+    related_assets: [QQQ, XLK, SPY]
+    lookback_hours: 24
+    max_records: 40
+
+  # --------------------------------------------------
+  # 8. CORPORATE EARNINGS AND FINANCIALS
+  # --------------------------------------------------
+
+  - id: corporate_earnings
+    category: CORPORATE_EARNINGS
+    priority: high
+    enabled: false
+    description: "Corporate earnings, guidance, revenue and profitability."
+    search_query: >
+      "quarterly earnings" OR "earnings guidance"
+      OR "revenue forecast" OR "profit warning"
+      OR "earnings surprise"
+    related_assets: [SPY, QQQ, XLF, XLK, XLE]
+    lookback_hours: 24
+    max_records: 50
+
+  - id: mergers_and_acquisitions
+    category: CORPORATE_DEVELOPMENTS
+    priority: medium
+    enabled: false
+    description: "Mergers, acquisitions, major partnerships and corporate restructuring."
+    search_query: >
+      "merger and acquisition" OR "acquisition deal"
+      OR "takeover bid" OR "corporate restructuring"
+      OR "strategic partnership"
+    related_assets: [SPY, QQQ, XLF, XLK]
+    lookback_hours: 24
+    max_records: 30
+
+  # --------------------------------------------------
+  # 9. FINANCIAL SYSTEM AND CREDIT
+  # --------------------------------------------------
+
+  - id: banking_and_credit
+    category: FINANCIAL_STABILITY
+    priority: high
+    enabled: false
+    description: "Banking sector stress, credit conditions and financial system risks."
+    search_query: >
+      "banking crisis" OR "bank failure"
+      OR "credit risk" OR "credit conditions"
+      OR "liquidity crisis" OR "loan defaults"
+    related_assets: [SPY, XLF]
+    lookback_hours: 24
+    max_records: 40
+
+  - id: treasury_and_debt
+    category: FINANCIAL_STABILITY
+    priority: medium
+    enabled: false
+    description: "US Treasury debt, government borrowing and sovereign debt developments."
+    search_query: >
+      "US Treasury" OR "Treasury auction"
+      OR "government debt" OR "debt ceiling"
+      OR "sovereign debt"
+    related_assets: [SPY, QQQ, XLF]
+    lookback_hours: 24
+    max_records: 30
+
+  # --------------------------------------------------
+  # 10. MARKET SENTIMENT AND VOLATILITY
+  # --------------------------------------------------
+
+  - id: market_volatility
+    category: MARKET_SENTIMENT
+    priority: medium
+    enabled: false
+    description: "Market volatility, risk appetite and broad investor sentiment."
+    search_query: >
+      VIX OR "market volatility" OR "risk aversion"
+      OR "investor sentiment" OR "market selloff"
+      OR "market rally"
+    related_assets: [SPY, QQQ, XLF, XLK, XLE]
+    lookback_hours: 24
+    max_records: 30
